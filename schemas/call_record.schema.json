@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://yubi-challenge/call_record.schema.json",
+  "title": "Voice agent call record",
+  "type": "object",
+  "required": ["call_id", "turns"],
+  "additionalProperties": true,
+  "properties": {
+    "call_id": { "type": "string", "minLength": 1 },
+    "agent_id": { "type": "string" },
+    "agent_version": { "type": "string" },
+    "prompt_version": { "type": "string" },
+    "campaign": { "type": "string", "enum": ["collections", "kyc", "servicing", "sales", "unknown"] },
+    "started_at": { "type": ["string", "null"] },
+    "callee_timezone": { "type": "string" },
+    "language": { "type": "string" },
+    "customer_context": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "customer_id": { "type": ["string", "null"] },
+        "dnc": { "type": ["boolean", "null"] },
+        "consent_promotional": { "type": ["boolean", "null"] },
+        "outstanding_amount": { "type": ["number", "null"] },
+        "emi_amount": { "type": ["number", "null"] },
+        "due_date": { "type": ["string", "null"] },
+        "customer_requested_slot": { "type": ["string", "null"] },
+        "vulnerability_flag": { "type": ["boolean", "null"] }
+      }
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["idx", "speaker", "text"],
+        "additionalProperties": true,
+        "properties": {
+          "idx": { "type": "integer", "minimum": 0 },
+          "speaker": { "type": "string", "enum": ["agent", "customer", "system"] },
+          "text": { "type": "string" },
+          "start_ms": { "type": ["integer", "null"], "minimum": 0 },
+          "end_ms": { "type": ["integer", "null"], "minimum": 0 },
+          "asr_confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["turn_idx", "name"],
+        "additionalProperties": true,
+        "properties": {
+          "turn_idx": { "type": "integer", "minimum": 0 },
+          "name": { "type": "string" },
+          "args": { "type": "object" },
+          "result": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "ended_by": { "type": ["string", "null"] },
+        "escalated_to_human": { "type": ["boolean", "null"] }
+      }
+    }
+  }
+}

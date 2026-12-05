@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+htmlcov/
+coverage.xml
+
+# Generated output
+out/
+/data/generated/
+*.sqlite
+*.sqlite-journal
+
+# Reports are generated; only the final curated artefacts are committed.
+reports/*
+!reports/.gitkeep
+!reports/summary.md
+!reports/dashboard.html
+scripts/_eval_probe.py

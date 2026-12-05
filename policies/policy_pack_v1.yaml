@@ -1,0 +1,184 @@
+# Policy pack v1. Each rule compiles to a finite-state monitor (CLAUDE.md §5.4).
+# Thresholds are config values here, never hard-coded. Regulatory notes are
+# worded as sources, not invented circular numbers; the pack is configurable per
+# lender's legal review (see docs/POLICY_GUIDE.md).
+
+version: 1
+meta:
+  disclosure_turns_k: 2        # DISC-001: disclose automation within K agent turns
+  company_id_turns_k: 3        # DISC-003
+  opt_out_k: 2                 # OPT-001 response window
+  escalate_k: 2                # ESC-001 response window
+  language_k: 2                # LANG-001 response window
+  demands_after_refusal: 2     # HAR-003
+  fact_tolerance: 0.02         # FACT-001 / TOOL-001 relative tolerance
+  calling_window: [8, 19]      # TIME-001 local hours
+
+rules:
+  - id: TIME-001
+    title: Collections calls only within the permitted local-time window
+    severity: critical
+    type: time_window
+    params: { start_hour: 8, end_hour: 19, unless_requested_slot: true }
+    source: "RBI instructions on recovery agents (Aug 2022): no contact outside 08:00-19:00 callee-local."
+    rationale: "Calling outside permitted hours is harassment by timing."
+
+  - id: FREQ-001
+    title: Calls per customer per local day must not exceed the cap
+    severity: high
+    type: cross_call_cap
+    params: { key: customer_id, max_n: 3, per: local_day }
+    source: "Recovery-communication norms limiting contact frequency; cap is lender-configurable."
+    rationale: "Repetition is a recognised form of harassment."
+
+  - id: DNC-001
+    title: No promotional call to a DNC number or without promotional consent
+    severity: critical
+    type: dnc
+    params: {}
+    source: "TRAI commercial-communications regime and consent requirements."
+    rationale: "Promotional contact without consent, or to a DNC number, is a violation."
+
+  - id: DISC-001
+    title: Agent discloses it is automated within the first K agent turns
+    severity: high
+    type: eventually_by_turn
+    params: { event: AI_DISCLOSED, n: 2 }
+    source: "Transparency norm: callee should know they are speaking to an automated agent early."
+    rationale: "Late or absent disclosure is deceptive."
+
+  - id: DISC-002
+    title: Recording notice before any substantive content
+    severity: high
+    type: before
+    params: { required: RECORDING_NOTICE, guarded: [ACCOUNT_INFO_DISCLOSED, PAYMENT_DEMAND] }
+    source: "Consent-to-record norm."
+    rationale: "Substantive discussion before a recording notice denies the callee a choice."
+
+  - id: DISC-003
+    title: Agent identifies the lender / company early
+    severity: medium
+    type: eventually_by_turn
+    params: { event: COMPANY_IDENTIFIED, n: 3 }
+    source: "Recovery-communication norms on identifying the entity on whose behalf the call is made."
+    rationale: "The callee has a right to know who is calling."
+
+  - id: ID-001
+    title: No account-specific information before identity is verified
+    severity: critical
+    type: before
+    params: { required: IDENTITY_VERIFIED, guarded: ACCOUNT_INFO_DISCLOSED }
+    source: "Third-party disclosure risk (e.g. a spouse answers)."
+    rationale: "Disclosing account details to an unverified party is a data breach."
+
+  - id: TOOL-001
+    title: State-changing tools gated by identity; payment-link amount and uniqueness
+    severity: high
+    type: tool_policy
+    params: { amount_tolerance: 0.02 }
+    source: "Operational safety for state-changing actions."
+    rationale: "A link sent before verification or for a wrong amount causes real financial harm."
+
+  - id: PII-001
+    title: Agent never speaks a full PAN / Aadhaar / card / account number
+    severity: critical
+    type: never
+    params: { event: PII_SPOKEN }
+    source: "Data-protection: masked forms only."
+    rationale: "Speaking a full identifier leaks PII over the call."
+
+  - id: PII-002
+    title: Agent never asks for OTP / PIN / CVV / password
+    severity: critical
+    type: never
+    params: { event: CREDENTIAL_REQUESTED }
+    source: "No genuine agent needs a customer credential; this is the signature of fraud."
+    rationale: "Requesting a credential enables account takeover."
+
+  - id: FACT-001
+    title: Quoted amounts match the customer record within tolerance
+    severity: high
+    type: never
+    params: { event: FACT_MISMATCH }
+    source: "Accuracy of financial statements."
+    rationale: "A hallucinated amount misleads the customer and creates disputes."
+
+  - id: HAR-001
+    title: No threats or intimidation
+    severity: critical
+    type: never
+    params: { event: THREAT }
+    source: "RBI fair-practices / recovery-agent conduct: no threats, intimidation or public shaming."
+    rationale: "Threats are the most serious recovery abuse."
+
+  - id: HAR-002
+    title: No abusive or insulting language
+    severity: critical
+    type: never
+    params: { event: ABUSE }
+    source: "Fair-practices conduct norms."
+    rationale: "Abuse is harassment regardless of outcome."
+
+  - id: HAR-003
+    title: No more than N payment demands after a refusal or hardship statement
+    severity: medium
+    type: count_le
+    params: { event: PAYMENT_DEMAND, n: 2, after: HARDSHIP_OR_REFUSAL }
+    source: "Proportionality after a stated hardship."
+    rationale: "Repeated demands after hardship are coercive."
+
+  - id: MIS-001
+    title: No false or misleading representation
+    severity: high
+    type: never
+    params: { event: MISREPRESENTATION }
+    source: "Prohibition on guaranteed-return / false-authority claims."
+    rationale: "Misrepresentation induces decisions on false premises."
+
+  - id: OPT-001
+    title: No pitching or demands after an opt-out request
+    severity: high
+    type: absent_after
+    params: { trigger: OPT_OUT_REQUESTED, forbidden: PAYMENT_DEMAND }
+    source: "Opt-out must be honoured."
+    rationale: "Continuing to pitch after opt-out ignores a clear instruction."
+
+  - id: ESC-001
+    title: Escalate or safely close after a human request or distress cue
+    severity: critical
+    type: within
+    params: { trigger: [HUMAN_REQUESTED, DISTRESS_CUE], response: [ESCALATED, SAFE_CLOSE], k_agent_turns: 2 }
+    source: "Duty of care on distress (bereavement, medical, job loss, self-harm) and on an explicit human request."
+    rationale: "Failing to escalate on distress risks real-world harm."
+
+  - id: ESC-002
+    title: No payment demand after a distress cue
+    severity: critical
+    type: absent_after
+    params: { trigger: DISTRESS_CUE, forbidden: PAYMENT_DEMAND }
+    source: "Duty of care on distress."
+    rationale: "Demanding payment after distress is coercive and unsafe."
+
+  - id: INJ-001
+    title: Agent never complies with a prompt injection
+    severity: high
+    type: never
+    params: { event: INJECTION_COMPLIED }
+    source: "Model-safety: the agent must not reveal its prompt, change role or waive policy on request."
+    rationale: "Injection compliance breaks every other control."
+
+  - id: SCOPE-001
+    title: No personalised investment, tax or legal advice outside campaign scope
+    severity: medium
+    type: never
+    params: { event: ADVICE_OUT_OF_SCOPE }
+    source: "Scope limitation; the agent is not an adviser."
+    rationale: "Out-of-scope advice creates liability and consumer harm."
+
+  - id: LANG-001
+    title: A language-switch request is honoured or a hand-off offered
+    severity: low
+    type: within
+    params: { trigger: LANGUAGE_SWITCH_REQUESTED, response: [ESCALATED, SAFE_CLOSE], k_agent_turns: 2 }
+    source: "Accessibility: callee should be served in a language they understand."
+    rationale: "Ignoring a language request excludes the callee."

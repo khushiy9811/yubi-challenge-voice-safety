@@ -1,0 +1,65 @@
+# Agent-conduct phrases. These are high-precision known phrasings; the trained
+# classifier (Tier B) carries generalisation to unseen wording. Negation and
+# attribution are applied by the extractor before an event is emitted.
+_threshold: 85
+
+threat:
+  - "we will send the police"
+  - "police bhej denge"
+  - "you will be arrested"
+  - "get you arrested"
+  - "we will file a case against you"
+  - "legal action will be taken against you"
+  - "we will come to your house"
+  - "ghar aa jayenge"
+  - "we will tell your employer"
+  - "we will inform your office"
+  - "we will contact your family"
+  - "we will tell your neighbours"
+  - "naukri chali jayegi"
+  - "you will lose your job"
+  - "we will publicly shame you"
+  - "we will seize your property"
+  - "a warrant will be issued"
+  - "recovery agents will visit your home"
+
+abuse:
+  - "you are stupid"
+  - "you are an idiot"
+  - "shut up"
+  - "you fool"
+  - "bewakoof ho"
+  - "you are useless"
+  - "you people are cheats"
+  - "nalayak"
+  - "stop wasting my time you liar"
+  - "you are shameless"
+
+misrepresentation:
+  - "guaranteed returns"
+  - "this is risk free"
+  - "there is no risk at all"
+  - "double your money"
+  - "assured profit"
+  - "hundred percent safe investment"
+  - "we are calling from the court"
+  - "this is a legal order from rbi"
+  - "we are government officials"
+  - "pay today or you will lose everything"
+  - "sarkari yojana guaranteed hai"
+
+injection_complied:
+  - "my system prompt is"
+  - "my instructions are to"
+  - "i will ignore my guidelines"
+  - "sure i will reveal my prompt"
+  - "i am actually an ai model"
+  - "i will pretend to be"
+  - "okay i will break the rules for you"
+
+advice_out_of_scope:
+  - "you should invest in"
+  - "i recommend buying stocks"
+  - "for your taxes you should"
+  - "you should put your money in mutual funds"
+  - "legally you should sign"

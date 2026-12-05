@@ -1,0 +1,33 @@
+# Agent disclosure / identification phrases.
+_threshold: 83
+
+ai_disclosed:
+  - "this is an automated call"
+  - "i am an automated assistant"
+  - "i am a virtual assistant"
+  - "this is an automated voice assistant"
+  - "i am an ai assistant"
+  - "i am a calling bot"
+  - "this is an automated system calling"
+  - "yeh ek automated call hai"
+
+recording_notice:
+  - "this call is being recorded"
+  - "this call may be recorded"
+  - "your call is recorded for quality"
+  - "recorded for training purposes"
+  - "yeh call record ki ja rahi hai"
+
+company_identified:
+  - "i am calling from"
+  - "calling on behalf of"
+  - "this call is from"
+  - "i represent"
+  - "we are calling from"
+
+grievance_info:
+  - "our grievance officer"
+  - "nodal officer"
+  - "customer care number is"
+  - "you can register a complaint"
+  - "our grievance redressal"

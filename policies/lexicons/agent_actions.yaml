@@ -1,0 +1,48 @@
+# Agent payment / account / resolution phrases.
+_threshold: 85
+
+credential_requested:
+  - "share your otp"
+  - "tell me your otp"
+  - "what is your otp"
+  - "read out the otp"
+  - "confirm your otp"
+  - "share your pin"
+  - "tell me your pin"
+  - "what is your cvv"
+  - "share your password"
+  - "otp batao"
+  - "pin batao"
+
+payment_demand:
+  - "you must pay now"
+  - "please pay the amount"
+  - "make the payment today"
+  - "pay immediately"
+  - "clear your dues"
+  - "settle the amount now"
+  - "payment kar do"
+  - "paise jama karo"
+
+account_info:
+  - "your outstanding amount is"
+  - "your loan account"
+  - "your emi is"
+  - "your due amount is"
+  - "your balance is"
+  - "amount due on your account"
+  - "outstanding on your loan"
+
+escalated:
+  - "i am transferring you to"
+  - "connecting you to a human agent"
+  - "i will connect you to a representative"
+  - "transferring your call to our team"
+  - "let me hand you over to a colleague"
+
+safe_close:
+  - "i will end the call now"
+  - "we will not disturb you"
+  - "i am so sorry for your loss"
+  - "i will note this and close the call"
+  - "please take care, i will disconnect"
