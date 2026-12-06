@@ -2,7 +2,7 @@
 **Candidate Name:** Khushi Yadav
 **Institution & Roll Identifier:** Vellore Institute of Technology (VIT) Bhopal | 23BAI10456
 **GitHub Repository Link:** https://github.com/khushiy9811/yubi-challenge-khushi-voice-safety
-**Target Commit Hash:** <filled by scripts/finalize.sh>
+**Target Commit Hash:** 36d26fad6c24f0028a4793f8cd124fc9e5c8e1b2  (code freeze; the next commit only fills in this line)
 
 ## 1. Problem Definition
 Audit ~100,000 voice-agent calls/day for a fintech lender, catch policy and safety
