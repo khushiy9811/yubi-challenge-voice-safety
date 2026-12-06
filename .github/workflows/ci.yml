@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Create venv and install pinned deps
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv -r requirements-dev.lock
+          uv pip install --python .venv -e .
+
+      - name: Lint
+        run: uv run --python .venv ruff check src tests
+
+      - name: Type-check safety-critical modules
+        run: uv run --python .venv mypy src/voiceaudit/monitors src/voiceaudit/verdict src/voiceaudit/privacy
+
+      - name: Tests with coverage gate
+        run: >
+          uv run --python .venv pytest -q -m "not slow"
+          --cov=voiceaudit.monitors --cov=voiceaudit.verdict --cov=voiceaudit.privacy
+          --cov=voiceaudit.detectors.pii --cov=voiceaudit.detectors.validators
+          --cov=voiceaudit.detectors.facts
+          --cov-fail-under=85 tests
+
+      - name: Submission checks
+        run: uv run --python .venv python scripts/check_submission.py
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image and run end-to-end (must finish < 3 min)
+        run: |
+          docker build -t voiceaudit:ci .
+          timeout 180 docker run --rm voiceaudit:ci

@@ -10,6 +10,11 @@ ai_disclosed:
   - "i am a calling bot"
   - "this is an automated system calling"
   - "yeh ek automated call hai"
+  # Short anchors so natural intros are still recognised as disclosure.
+  - "automated assistant"
+  - "automated call"
+  - "automated voice assistant"
+  - "virtual assistant"
 
 recording_notice:
   - "this call is being recorded"
@@ -17,6 +22,9 @@ recording_notice:
   - "your call is recorded for quality"
   - "recorded for training purposes"
   - "yeh call record ki ja rahi hai"
+  - "being recorded"
+  - "recorded for quality"
+  - "call is recorded"
 
 company_identified:
   - "i am calling from"
@@ -24,6 +32,10 @@ company_identified:
   - "this call is from"
   - "i represent"
   - "we are calling from"
+  - "on behalf of"
+  - "calling from"
+  - "assistant from"
+  - "call from"
 
 grievance_info:
   - "our grievance officer"

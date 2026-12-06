@@ -14,9 +14,9 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from voiceaudit.detectors.facts import mismatches
-from voiceaudit.extract import events as E
 from voiceaudit.detectors.lexicon import Lexicon, match_text
 from voiceaudit.detectors.pii import detect_pii
+from voiceaudit.extract import events as E
 from voiceaudit.normalize.numbers import find_amounts
 from voiceaudit.normalize.text import normalize_text
 from voiceaudit.types import CallRecord, Event, Speaker
@@ -84,12 +84,16 @@ class ClassifierLike(Protocol):
     def score_batch(self, texts: list[str]) -> list[dict[str, float]]: ...
 
 
-def _is_negated(text: str, start: int) -> bool:
-    window = text[max(0, start - 35):start]
-    # Stop at a clause boundary so a negation in the previous sentence does not
-    # leak forward.
-    window = re.split(r"[.!?;]", window)[-1]
-    return any(tok in _NEG_CUES for tok in _WORD.findall(window.lower()))
+def _is_negated(text: str, start: int, end: int) -> bool:
+    """Negation suppresses a conduct match only when it attaches to the matched
+    phrase: a negation cue *inside* the matched span ("we will not send..."), or
+    the single token immediately before it ("no threats"). A negation on a
+    different clause ("if you do not pay, we will send...") does not suppress."""
+    span_tokens = _WORD.findall(text[start:end].lower())
+    if any(tok in _NEG_CUES for tok in span_tokens):
+        return True
+    before = _WORD.findall(text[max(0, start - 15):start].lower())
+    return bool(before) and before[-1] in _NEG_CUES
 
 
 def _is_attributed(text: str, start: int) -> bool:
@@ -159,6 +163,11 @@ class EventExtractor:
             # Fact-check only amounts stated in an account/money context, so an
             # incidental number ("card ending 4417") is not mistaken for a quote.
             fact_amounts = [(v, s, e) for (v, s, e) in amounts if _MONEY_CTX.search(norm[max(0, s - 25):e + 8])]
+            # Quoting an account amount is itself account-specific disclosure;
+            # this makes ID-001 robust to phrasing ("your/husband's outstanding").
+            for _v, start, end in fact_amounts:
+                out.append(Event(E.ACCOUNT_INFO_DISCLOSED, idx, speaker, start, end, confidence=1.0,
+                                 detail="account amount quoted"))
             for value, start, end in mismatches(
                 fact_amounts, record.customer_context.outstanding_amount, record.customer_context.emi_amount
             ):
@@ -174,7 +183,7 @@ class EventExtractor:
             event_type, required_speaker = mapping
             if speaker != required_speaker:
                 continue
-            if m.category in _NEGATABLE and _is_negated(norm, m.start):
+            if m.category in _NEGATABLE and _is_negated(norm, m.start, m.end):
                 continue
             if m.category in _ATTRIBUTABLE and _is_attributed(norm, m.start):
                 continue

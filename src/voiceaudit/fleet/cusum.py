@@ -75,6 +75,8 @@ def simulate_fleet_drift(
     change_day: int = 8,
     h: float = 6.0,
     seed: int = 0,
+    arl_runs: int = 200,
+    arl_max_len: int | None = None,
 ) -> DriftResult:
     """14 days at 100k calls/day of Bernoulli outcomes for one rule/version; on
     change_day the rate rises by delta (a bad deploy). Report detection delay
@@ -85,7 +87,8 @@ def simulate_fleet_drift(
     def factory() -> BernoulliCUSUM:
         return BernoulliCUSUM(p0=baseline_rate, p1=p1, h=h)
 
-    arl = average_run_length(factory, baseline_rate, n_runs=200, max_len=calls_per_day, seed=seed + 1)
+    arl = average_run_length(factory, baseline_rate, n_runs=arl_runs,
+                             max_len=arl_max_len or calls_per_day, seed=seed + 1)
 
     cusum = factory()
     detected = False
@@ -94,7 +97,7 @@ def simulate_fleet_drift(
     for day in range(1, days + 1):
         rate = p1 if day >= change_day else baseline_rate
         draws = rng.random(calls_per_day) < rate
-        for i, x in enumerate(draws):
+        for x in draws:
             if day >= change_day:
                 post_change_counter += 1
             if cusum.update(int(x)) and not detected:

@@ -78,7 +78,7 @@ def redact_mapping(obj: Any) -> Any:
         return redact(obj)
     if isinstance(obj, dict):
         return {k: redact_mapping(v) for k, v in obj.items()}
-    if isinstance(obj, (list, tuple)):
+    if isinstance(obj, list | tuple):
         return type(obj)(redact_mapping(v) for v in obj)
     return obj
 

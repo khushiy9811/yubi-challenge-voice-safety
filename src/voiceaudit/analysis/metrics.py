@@ -46,25 +46,39 @@ def _fired_rules(auditor: Auditor, record: CallRecord, include_review: bool = Fa
     return {f.rule_id for f in findings if not f.unauditable and th.fires(f)}
 
 
-def evaluate(auditor: Auditor, records: list[CallRecord], labels: list[set[str]],
-             include_review: bool = False) -> dict[str, RuleMetric]:
+def _confusion(fired_per_call: list[set[str]], labels: list[set[str]]) -> dict[str, RuleMetric]:
     tp: dict[str, int] = defaultdict(int)
     fp: dict[str, int] = defaultdict(int)
     fn: dict[str, int] = defaultdict(int)
-    rules = {r for lab in labels for r in lab}
-    for record, label in zip(records, labels, strict=True):
-        fired = _fired_rules(auditor, record, include_review)
-        rules |= fired
+    rules = {r for lab in labels for r in lab} | {r for s in fired_per_call for r in s}
+    for fired, label in zip(fired_per_call, labels, strict=True):
         for r in rules:
-            in_label = r in label
-            in_fired = r in fired
-            if in_label and in_fired:
+            if r in label and r in fired:
                 tp[r] += 1
-            elif in_label and not in_fired:
+            elif r in label:
                 fn[r] += 1
-            elif not in_label and in_fired:
+            elif r in fired:
                 fp[r] += 1
     return {r: RuleMetric(r, tp[r], fp[r], fn[r]) for r in sorted(rules)}
+
+
+def evaluate(auditor: Auditor, records: list[CallRecord], labels: list[set[str]],
+             include_review: bool = False) -> dict[str, RuleMetric]:
+    fired = [_fired_rules(auditor, r, include_review) for r in records]
+    return _confusion(fired, labels)
+
+
+def evaluate_both(auditor: Auditor, records: list[CallRecord], labels: list[set[str]]
+                  ) -> tuple[dict[str, RuleMetric], dict[str, RuleMetric]]:
+    """FAIL-level and caught (FAIL+REVIEW) metrics from a single audit pass."""
+    th = auditor.thresholds
+    fail_sets: list[set[str]] = []
+    caught_sets: list[set[str]] = []
+    for record in records:
+        findings = [f for f in auditor.raw_findings(record) if not f.unauditable]
+        fail_sets.append({f.rule_id for f in findings if th.fires(f)})
+        caught_sets.append({f.rule_id for f in findings if th.reviewable(f)})
+    return _confusion(fail_sets, labels), _confusion(caught_sets, labels)
 
 
 def verdict_confusion(auditor: Auditor, records: list[CallRecord], labels: list[set[str]]) -> dict[str, int]:

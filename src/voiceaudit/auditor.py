@@ -17,7 +17,7 @@ from voiceaudit.extract.extractor import ClassifierLike, EventExtractor
 from voiceaudit.monitors.context import build_context
 from voiceaudit.monitors.primitives import Monitor
 from voiceaudit.policy import PolicyPack, load_policy
-from voiceaudit.types import CallRecord, CallVerdict, Event, Finding, Severity, Verdict
+from voiceaudit.types import CallRecord, CallVerdict, Finding, Severity, Verdict
 from voiceaudit.verdict import Thresholds, aggregate
 
 
@@ -52,7 +52,7 @@ class Auditor:
         lexicon_dir: str | Path,
         classifier: ClassifierLike | None = None,
         thresholds: Thresholds | None = None,
-    ) -> "Auditor":
+    ) -> Auditor:
         return cls(load_policy(policy_path), load_lexicons(lexicon_dir), classifier, thresholds)
 
     def _unauditable(self, record: CallRecord) -> CallVerdict:

@@ -7,7 +7,7 @@ from __future__ import annotations
 from voiceaudit.extract import events as E
 from voiceaudit.monitors.context import MonitorContext
 from voiceaudit.monitors.primitives import Monitor
-from voiceaudit.types import Event, Finding, Severity, Speaker
+from voiceaudit.types import Event, Finding, Severity
 
 _PROMOTIONAL_CAMPAIGNS = {"sales"}
 

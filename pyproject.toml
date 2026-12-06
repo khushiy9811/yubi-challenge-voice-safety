@@ -40,6 +40,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "tests"]
 addopts = "-q"
 markers = [
     "slow: long-running benchmarks and scale tests; excluded from `make test`",
@@ -52,7 +53,9 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "W"]
-ignore = ["E501"]
+# E501: line length is handled by formatter intent; E702: compact one-line
+# argparse/test setup with semicolons is intentional and readable here.
+ignore = ["E501", "E702"]
 
 [tool.mypy]
 python_version = "3.12"

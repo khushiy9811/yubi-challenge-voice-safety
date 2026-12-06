@@ -13,7 +13,7 @@ produce the same findings by construction (INV-11).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -34,7 +34,7 @@ class Predicate:
         return self.speaker is None or ev.speaker == self.speaker
 
     @staticmethod
-    def of(*types: str, speaker: Speaker | None = None) -> "Predicate":
+    def of(*types: str, speaker: Speaker | None = None) -> Predicate:
         return Predicate(frozenset(types), speaker)
 
 
