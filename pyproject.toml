@@ -15,7 +15,6 @@ dependencies = [
     "scikit-learn==1.5.2",
     "pyyaml==6.0.2",
     "rapidfuzz==3.10.1",
-    "matplotlib==3.9.2",
 ]
 
 [project.optional-dependencies]
@@ -75,5 +74,5 @@ disallow_incomplete_defs = true
 check_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "matplotlib.*", "rapidfuzz.*"]
+module = ["sklearn.*", "rapidfuzz.*"]
 ignore_missing_imports = true

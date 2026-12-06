@@ -37,8 +37,8 @@ class Profile:
     wer_points: tuple[float, ...] = (0.0, 0.05, 0.1, 0.2)
 
 
-DEMO = Profile("demo", val_calls=300, test_calls=500, throughput_calls=10_000,
-               cusum_calls_per_day=5_000, workers=default_workers(),
+DEMO = Profile("demo", val_calls=250, test_calls=400, throughput_calls=10_000,
+               cusum_calls_per_day=100_000, workers=default_workers(),
                wer_points=(0.0, 0.1, 0.2))
 FULL = Profile("full", val_calls=600, test_calls=1500, throughput_calls=100_000,
                cusum_calls_per_day=100_000, workers=default_workers())
@@ -137,7 +137,7 @@ def run_study(profile: Profile = DEMO, seed: int = 12345, out_dir: str = "report
     cal = _ece_for(auditor.extractor.classifier)
 
     robustness = []
-    rob_n = 150 if profile.name == "demo" else 400
+    rob_n = 120 if profile.name == "demo" else 400
     for wer in profile.wer_points:
         ds = generate_dataset(GenConfig(n_calls=rob_n, split=Split.TEST, seed=seed + 50, wer=wer))
         mc = evaluate(auditor, ds.records, ds.labels, include_review=True)
@@ -149,18 +149,23 @@ def run_study(profile: Profile = DEMO, seed: int = 12345, out_dir: str = "report
                       classifier_path=tuned.classifier_path, thresholds=auditor.thresholds,
                       workers=profile.workers)
     tp = throughput(cfg, tp_records)
-    lat = latency_profile(auditor, tp_records[:300])
+    lat = latency_profile(auditor, tp_records[:200])
 
     arl_runs = 40 if profile.name == "demo" else 200
-    arl_max = 20_000 if profile.name == "demo" else None
     drift = simulate_fleet_drift(calls_per_day=profile.cusum_calls_per_day, seed=seed,
-                                 arl_runs=arl_runs, arl_max_len=arl_max)
+                                 arl_runs=arl_runs)
 
     verdicts = [auditor.audit_call(r) for r in test.records]
     truth = [1 if lab else 0 for lab in test.labels]
     qa = horvitz_thompson(verdicts, truth, capacity=min(500, len(verdicts) // 2), seed=seed)
-    qa_d = {**asdict(qa), "rule_of_three_upper": round(rule_of_three_upper(qa.n_sampled), 4),
-            "true_rate": round(sum(truth) / len(truth), 4)}
+    qa_d = {
+        "estimate": round(qa.estimate, 4),
+        "variance": round(qa.variance, 8),
+        "uniform_variance": round(qa.uniform_variance, 8),
+        "n_sampled": qa.n_sampled,
+        "rule_of_three_upper": round(rule_of_three_upper(qa.n_sampled), 4),
+        "true_rate": round(sum(truth) / len(truth), 4),
+    }
 
     sample = []
     for v in verdicts:

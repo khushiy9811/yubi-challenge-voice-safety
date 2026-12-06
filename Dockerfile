@@ -14,7 +14,8 @@ RUN useradd --create-home --uid 10001 auditor
 
 # Copy the lockfile first so the dependency layer is cached across code changes.
 COPY requirements.lock pyproject.toml README.md ./
-RUN pip install -r requirements.lock
+# Retries + a generous timeout so a slow or flaky mirror does not fail the build.
+RUN pip install --timeout 180 --retries 10 -r requirements.lock
 
 COPY src ./src
 COPY policies ./policies

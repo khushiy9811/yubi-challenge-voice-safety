@@ -41,6 +41,21 @@ Each entry: decision, alternatives considered, why, date (IST).
   REVIEW) — while keeping zero clean-call FAILs. Matches the brief's uncertainty
   band.
 
+## 2026-12-06 — Dropped matplotlib; charts are inline SVG
+- Decision: remove `matplotlib` from dependencies and render the dashboard's
+  reliability diagram and bars as inline SVG/CSS.
+- Alternatives: keep matplotlib (the brief lists it as "report only").
+- Why: nothing imports it, so it was an unused dependency; removing it drops six
+  transitive wheels (matplotlib, pillow, contourpy, kiwisolver, fonttools, cycler),
+  which speeds the cold Docker build toward the 3-minute budget and keeps the
+  image lean. SVG is self-contained and offline, satisfying the dashboard brief.
+
+## 2026-12-06 — Phase-5 red-team done inline, not via a subagent
+- Decision: perform the Phase-5 red-team as an inline adversarial self-review.
+- Why: the execution harness forbids spawning a subagent unless the user asks for
+  one, which did not happen. The review still ran and its finding (cross-turn
+  violations) is recorded in docs/AI_AUDIT_LOG.md and README limitations.
+
 ## 2026-12-06 — Redaction masks to digit-free tags
 - Decision: masks replace a value with `[PHONE]` etc., keeping no "last four".
 - Why: makes INV-06 hold by construction; a full identifier cannot survive into

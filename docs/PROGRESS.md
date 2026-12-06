@@ -26,13 +26,17 @@ first unchecked box.
 - [x] P2 Depth: synthetic generator with train/val/test families + hard negatives,
       semantic detectors (lexicon + calibrated char+word classifier), cross-call
       fleet layer (Wilson rates, CUSUM, QA sampler), streaming mid-call INTERVENE.
-- [ ] P3 Evidence: per-rule P/R/F1 with CIs, calibration/ECE, throughput/latency on
-      100k, CUSUM + QA studies, HTML dashboard, reports/summary.md.
-- [ ] P4 Hardening & docs: invariant/property/metamorphic/mutation/meta tests,
-      Makefile, Dockerfile, CI, README, SUBMISSION, DEFENSE, ARCHITECTURE,
-      POLICY_GUIDE. `make run` < 3 min measured.
-- [ ] P5 Verify & freeze: subagent red-team, fixes, final green run, finalize.sh,
-      handoff file, push.
+- [x] P3 Evidence: per-rule P/R/F1 with Wilson CIs, calibration/ECE, throughput/
+      latency, CUSUM (ARL0/ARL1) + QA (Horvitz-Thompson) studies, self-contained
+      HTML dashboard, reports/summary.md. CLI: run/stream/explain/synth/bench/
+      fleet-sim/demo.
+- [x] P4 Hardening & docs: unit + INV-01..11 + property + metamorphic + mutation +
+      meta + golden tests (all green, 93% cov on gated modules, ruff+mypy clean);
+      Makefile, Dockerfile (pinned, non-root), CI; README, SUBMISSION (789 words),
+      DEFENSE, ARCHITECTURE, POLICY_GUIDE. `make run` demo ~75s + docker build.
+- [ ] P5 Verify & freeze: independent red-team review + fixes; `scripts/finalize.sh`
+      (gates, two-commit freeze X/Y, submission tag); handoff file; push as
+      khushiy9811 (gh currently authed as the wrong account — see top).
 
 ## Current measured performance (held-out TEST families, seed 9, n=800)
 - caught-recall (FAIL or REVIEW) = 1.00 for ALL 15 rules → no silent pass.

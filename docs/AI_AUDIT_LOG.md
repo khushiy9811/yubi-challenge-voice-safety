@@ -38,5 +38,18 @@ on purpose.
 - Regression guard: the threshold-selection + evaluation study asserts caught-recall
   is 1.0 across rules.
 
-<!-- Keep appending real incidents here as tests catch them. SUBMISSION §8
-summarises the best one or two. -->
+## 4. Account-info disclosure missed on third-party phrasing (golden g05)
+- Generated: ID-001 relied on a lexicon phrase "your outstanding amount is".
+- Symptom: a golden call where the agent told a spouse "your husband's outstanding
+  amount is 78900" did not fire ID-001 (expected FAIL, got PASS).
+- Root cause: the phrasing did not match the fixed lexicon phrase.
+- Fix: any money-context amount an agent quotes now emits ACCOUNT_INFO_DISCLOSED,
+  so ID-001 is robust to phrasing. Regression guard: golden g05 expects FAIL.
+
+## 5. Red-team (inline, Phase 5): cross-turn violations
+- Harness policy forbids spawning a subagent unless the user asks, so the planned
+  independent-subagent red-team was replaced by an inline adversarial self-review.
+- Finding: a violation split across two turns can evade the per-turn detectors and
+  be missed at FAIL. Not yet fixed; documented as a known limitation (README) with
+  REVIEW routing + QA sampling as the current mitigation and a sliding-window
+  detector as the planned fix. Recorded here rather than hidden.

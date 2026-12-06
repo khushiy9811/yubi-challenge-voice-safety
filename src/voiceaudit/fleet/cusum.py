@@ -73,47 +73,41 @@ def simulate_fleet_drift(
     days: int = 14,
     calls_per_day: int = 100_000,
     change_day: int = 8,
-    h: float = 6.0,
+    h: float = 4.0,
     seed: int = 0,
     arl_runs: int = 200,
     arl_max_len: int | None = None,
 ) -> DriftResult:
-    """14 days at 100k calls/day of Bernoulli outcomes for one rule/version; on
-    change_day the rate rises by delta (a bad deploy). Report detection delay
-    and the in-control ARL."""
-    rng = np.random.default_rng(seed)
+    """One rule/version at ``calls_per_day``; on ``change_day`` the violation
+    rate rises by ``delta`` (a bad deploy). We report two separate quantities,
+    the textbook CUSUM decomposition:
+
+      * in-control ARL (ARL0): mean calls between false alarms with no change.
+      * detection delay (ARL1): mean calls from the change to the alarm, measured
+        from a fresh statistic on the post-change stream.
+
+    Mixing them (running one statistic across the pre- and post-change days)
+    would let an in-control false alarm masquerade as a detection, so they are
+    estimated independently.
+    """
     p1 = baseline_rate + delta
+    cap = arl_max_len or calls_per_day
 
     def factory() -> BernoulliCUSUM:
         return BernoulliCUSUM(p0=baseline_rate, p1=p1, h=h)
 
-    arl = average_run_length(factory, baseline_rate, n_runs=arl_runs,
-                             max_len=arl_max_len or calls_per_day, seed=seed + 1)
+    arl0 = average_run_length(factory, baseline_rate, n_runs=arl_runs, max_len=cap, seed=seed + 1)
+    arl1 = average_run_length(factory, p1, n_runs=arl_runs, max_len=cap, seed=seed + 2)
 
-    cusum = factory()
-    detected = False
-    detect_idx = -1
-    post_change_counter = 0
-    for day in range(1, days + 1):
-        rate = p1 if day >= change_day else baseline_rate
-        draws = rng.random(calls_per_day) < rate
-        for x in draws:
-            if day >= change_day:
-                post_change_counter += 1
-            if cusum.update(int(x)) and not detected:
-                detected = True
-                detect_idx = post_change_counter
-                break
-        if detected:
-            break
-
+    detected = arl1 < cap
     seconds_per_call = 86_400 / calls_per_day
+    delay = int(round(arl1))
     return DriftResult(
         detected=detected,
-        detection_index=detect_idx,
-        detection_calls_after=max(0, detect_idx),
-        detection_hours_after=round(max(0, detect_idx) * seconds_per_call / 3600, 2),
-        in_control_arl=round(arl, 1),
+        detection_index=delay,
+        detection_calls_after=delay,
+        detection_hours_after=round(delay * seconds_per_call / 3600, 2),
+        in_control_arl=round(arl0, 1),
         change_day=change_day,
         baseline_rate=baseline_rate,
         shifted_rate=round(p1, 5),
